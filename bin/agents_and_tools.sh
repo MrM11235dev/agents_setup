@@ -96,8 +96,11 @@ start_echo "RTK Installed Successfully"
 
 ###########################################################################
 
-start_echo "Installing the Codebase Intelligence"
-curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
-start_echo "Codebase Intelligence Successfull"
+if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
+    start_echo "Installing the Codebase Intelligence"
+    curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
+    start_echo "Codebase Intelligence Successfull"
+fi
 
+bash "$(dirname "$0")/index_projects.sh"
 ###########################################################################
