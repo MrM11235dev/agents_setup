@@ -100,5 +100,4 @@ start_echo "Installing the Codebase Intelligence"
 curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
 start_echo "Codebase Intelligence Successfull"
 
-bash "$(dirname "$0")/index_projects.sh"
 ###########################################################################
