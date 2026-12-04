@@ -27,3 +27,5 @@ podman tag images.paas.redhat.com/msadgar/core_mosaic:mosaic_local_setup mosaic:
 sleep 1
 podman rmi images.paas.redhat.com/msadgar/core_mosaic:mosaic_local_setup
 sleep 1
+
+###########################################################################

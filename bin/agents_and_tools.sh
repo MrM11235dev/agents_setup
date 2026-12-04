@@ -50,6 +50,18 @@ bash "$project_dir/Manoj/custom-tools/install.sh"
 
 ###########################################################################
 
+start_echo "Installing the Lazy Coding via Marketplace addition"
+claude plugin marketplace add DietrichGebert/ponytail
+sleep 1
+claude plugin install --scope user ponytail@ponytail
+sleep 1
+codex plugin marketplace add DietrichGebert/ponytail
+sleep 1
+codex plugin add ponytail@ponytail
+start_echo "Lazy coding is installed for Claude and Codex via Marketplace"
+
+###########################################################################
+
 start_echo "Installing UI/Ux Pro"
 npm install -g ui-ux-pro-max-cli
 sleep 1
@@ -91,18 +103,5 @@ start_echo "Installing the Codebase Intelligence"
 curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
 start_echo "Codebase Intelligence Successfull"
 
-start_echo "Installing the Lazy Coding via Marketplace addition"
-claude plugin marketplace add DietrichGebert/ponytail
-sleep 1
-claude plugin install --scope user ponytail@ponytail
-sleep 1
-codex plugin marketplace add DietrichGebert/ponytail
-sleep 1
-codex plugin add ponytail@ponytail
-start_echo "Lazy coding is installed for Claude and Codex via Marketplace"
-
-start_echo "Indexing the Projects"
-
 bash "$(dirname "$0")/index_projects.sh"
-
 ###########################################################################

@@ -27,6 +27,8 @@ failed_echo() {
 export -f success_echo
 export -f failed_echo
 
+export PATH="$HOME/.local/bin:$PATH"
+
 if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     failed_echo "ERROR: codebase-memory-mcp not found"
     exit 1
