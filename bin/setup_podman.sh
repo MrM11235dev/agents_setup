@@ -17,6 +17,8 @@ start_echo() {
 
 start_echo "Setting up Podman"
 
+podman machine stop
+sleep 1
 podman machine start
 sleep 1
 podman login images.paas.redhat.com -u="$USER" --password-stdin < "$manoj_dir/Manoj/System Setting/Keys/imagepaas_key/auth.txt"

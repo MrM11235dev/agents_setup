@@ -45,9 +45,6 @@ sleep 1
 start_echo "Installing Google Workspace MCP"
 bash "$mcp_path/google_workspace/install.sh"
 
-start_echo "Installing Custom Tools"
-bash "$project_dir/Manoj/custom-tools/install.sh"
-
 ###########################################################################
 
 start_echo "Installing the Lazy Coding via Marketplace addition"
