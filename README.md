@@ -8,7 +8,13 @@ One-command setup for my local AI agent tooling (Claude Code, Codex, Cursor, Cli
 curl -fsSL https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/install.sh | bash
 ```
 
-This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_and_tools.sh`](bin/agents_and_tools.sh), which installs and configures, for Claude, Codex, Cursor and Cline (global scope):
+It first shows a menu to pick the agents (Claude, Codex, Cursor, Cline): Nothing is selected by default. Up/Down to move, Left/Right to switch between Accept and Exit, Space to toggle, then Enter (or **Accept**) to install, or **Exit** to quit. Accepting with no agent selected exits without installing. To skip the menu, preset the list:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/install.sh | AGENTS="claude cline" bash
+```
+
+This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_and_tools.sh`](bin/agents_and_tools.sh), which installs and configures, globally for the selected agents:
 
 - Snowflake MCP, Google Workspace MCP and custom tools
 - UI/UX Pro Max

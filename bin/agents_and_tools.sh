@@ -16,9 +16,19 @@ start_echo() {
 
 export PATH="$HOME/.local/bin:$PATH"
 
-start_echo "Checking that Claude, Codex and Cursor CLIs are installed"
+# Space-separated agents picked in install.sh; all four when this script is run directly.
+AGENTS="${AGENTS:-claude codex cursor cline}"
+want() { [[ " $AGENTS " == *" $1 "* ]]; }
+
+start_echo "Checking that the selected agent CLIs are installed ($AGENTS)"
 missing=0
-for cli in claude codex cursor-agent; do
+for agent in $AGENTS; do
+    case $agent in
+        claude) cli=claude ;;
+        codex) cli=codex ;;
+        cursor) cli=cursor-agent ;;
+        *) continue ;; # Cline is a VS Code extension, no CLI to check
+    esac
     if command -v "$cli" >/dev/null 2>&1; then
         echo "Found $cli: $(command -v "$cli")"
     else
@@ -33,6 +43,7 @@ start_echo "Exporting the bin files to path for MCP/Plugins/Tools Setup"
 
 sleep 1
 
+# These installers pick their clients themselves (every detected agent), not from AGENTS.
 start_echo "Setting up MCPs to all the tools"
 
 mcp_path="$project_dir/Manoj/mcp_tools"
@@ -47,48 +58,57 @@ bash "$mcp_path/google_workspace/install.sh"
 
 ###########################################################################
 
-start_echo "Installing the Lazy Coding via Marketplace addition"
-claude plugin marketplace add DietrichGebert/ponytail
-sleep 1
-claude plugin install --scope user ponytail@ponytail
-sleep 1
-codex plugin marketplace add DietrichGebert/ponytail
-sleep 1
-codex plugin add ponytail@ponytail
-sleep 1
+start_echo "Installing the Lazy Coding (ponytail)"
+if want claude; then
+    claude plugin marketplace add DietrichGebert/ponytail
+    sleep 1
+    claude plugin install --scope user ponytail@ponytail
+    sleep 1
+fi
+if want codex; then
+    codex plugin marketplace add DietrichGebert/ponytail
+    sleep 1
+    codex plugin add ponytail@ponytail
+    sleep 1
+fi
 # Cursor and Cline have no plugin marketplace; install ponytail's skills instead
-npx -y skills add DietrichGebert/ponytail --skill '*' --agent cursor --global --copy --yes
-sleep 1
-npx -y skills add DietrichGebert/ponytail --skill '*' --agent cline --global --copy --yes
-start_echo "Lazy coding is installed for Claude, Codex, Cursor and Cline"
+if want cursor; then
+    npx -y skills add DietrichGebert/ponytail --skill '*' --agent cursor --global --copy --yes
+    sleep 1
+fi
+if want cline; then
+    npx -y skills add DietrichGebert/ponytail --skill '*' --agent cline --global --copy --yes
+    sleep 1
+fi
+start_echo "Lazy coding is installed"
 
 ###########################################################################
 
 start_echo "Installing UI/Ux Pro"
 npm install -g ui-ux-pro-max-cli
 sleep 1
-uipro init --ai claude --global
-sleep 1
-uipro init --ai cursor --global
-sleep 1
-uipro init --ai codex --global
-sleep 1
-# universal installs to ~/.agents/skills, which Cline also reads (uipro has no cline target)
-uipro init --ai universal --global
-sleep 1
+for agent in claude cursor codex; do
+    if want "$agent"; then
+        uipro init --ai "$agent" --global
+        sleep 1
+    fi
+done
+if want cline; then
+    # universal installs to ~/.agents/skills, which Cline reads (uipro has no cline target)
+    uipro init --ai universal --global
+    sleep 1
+fi
 start_echo "UI/UX Pro Installed"
 
 ###########################################################################
 
 start_echo "Installing Archify"
-npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
-sleep 1
-npx -y skills add tt-a1i/archify --skill archify --agent cursor --global --copy --yes
-sleep 1
-npx -y skills add tt-a1i/archify --skill archify --agent codex --global --copy --yes
-sleep 1
-npx -y skills add tt-a1i/archify --skill archify --agent cline --global --copy --yes
-sleep 1
+for agent in $AGENTS; do
+    skills_agent=$agent
+    [ "$agent" = claude ] && skills_agent=claude-code
+    npx -y skills add tt-a1i/archify --skill archify --agent "$skills_agent" --global --copy --yes
+    sleep 1
+done
 start_echo "Archify Installed"
 
 ###########################################################################
@@ -96,13 +116,14 @@ start_echo "Archify Installed"
 start_echo "Installing RTK"
 brew install rtk
 sleep 1
-rtk init -g --agent claude --auto-patch
-sleep 1
-rtk init -g --codex
-sleep 1
-rtk init -g --agent cursor --auto-patch
-sleep 1
-rtk init -g --agent cline --auto-patch
+for agent in $AGENTS; do
+    if [ "$agent" = codex ]; then
+        rtk init -g --codex
+    else
+        rtk init -g --agent "$agent" --auto-patch
+    fi
+    sleep 1
+done
 
 start_echo "RTK Installed Successfully"
 
@@ -110,11 +131,11 @@ start_echo "RTK Installed Successfully"
 
 if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     start_echo "Installing the Codebase Intelligence"
-    curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
+    # --skip-config: agent setup happens below, for the selected agents only
+    curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash -s -- --skip-config
     start_echo "Codebase Intelligence Successfull"
 fi
-# The installer above only runs on first install, so configure all four agents on every run
-codebase-memory-mcp install -y --clients=claude,codex,cursor,cline
+codebase-memory-mcp install -y --clients="${AGENTS// /,}"
 
 bash "$(dirname "$0")/index_projects.sh"
 ###########################################################################
