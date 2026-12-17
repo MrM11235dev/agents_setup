@@ -55,7 +55,12 @@ sleep 1
 codex plugin marketplace add DietrichGebert/ponytail
 sleep 1
 codex plugin add ponytail@ponytail
-start_echo "Lazy coding is installed for Claude and Codex via Marketplace"
+sleep 1
+# Cursor and Cline have no plugin marketplace; install ponytail's skills instead
+npx -y skills add DietrichGebert/ponytail --skill '*' --agent cursor --global --copy --yes
+sleep 1
+npx -y skills add DietrichGebert/ponytail --skill '*' --agent cline --global --copy --yes
+start_echo "Lazy coding is installed for Claude, Codex, Cursor and Cline"
 
 ###########################################################################
 
@@ -66,6 +71,9 @@ uipro init --ai claude --global
 sleep 1
 uipro init --ai cursor --global
 sleep 1
+uipro init --ai codex --global
+sleep 1
+# universal installs to ~/.agents/skills, which Cline also reads (uipro has no cline target)
 uipro init --ai universal --global
 sleep 1
 start_echo "UI/UX Pro Installed"
@@ -79,6 +87,8 @@ npx -y skills add tt-a1i/archify --skill archify --agent cursor --global --copy 
 sleep 1
 npx -y skills add tt-a1i/archify --skill archify --agent codex --global --copy --yes
 sleep 1
+npx -y skills add tt-a1i/archify --skill archify --agent cline --global --copy --yes
+sleep 1
 start_echo "Archify Installed"
 
 ###########################################################################
@@ -91,6 +101,8 @@ sleep 1
 rtk init -g --codex
 sleep 1
 rtk init -g --agent cursor --auto-patch
+sleep 1
+rtk init -g --agent cline --auto-patch
 
 start_echo "RTK Installed Successfully"
 
@@ -101,6 +113,8 @@ if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
     start_echo "Codebase Intelligence Successfull"
 fi
+# The installer above only runs on first install, so configure all four agents on every run
+codebase-memory-mcp install -y --clients=claude,codex,cursor,cline
 
 bash "$(dirname "$0")/index_projects.sh"
 ###########################################################################

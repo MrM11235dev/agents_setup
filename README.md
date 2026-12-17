@@ -1,6 +1,6 @@
 # agents_setup
 
-One-command setup for my local AI agent tooling (Claude Code, Codex, Cursor).
+One-command setup for my local AI agent tooling (Claude Code, Codex, Cursor, Cline).
 
 ## Install
 
@@ -8,14 +8,14 @@ One-command setup for my local AI agent tooling (Claude Code, Codex, Cursor).
 curl -fsSL https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/install.sh | bash
 ```
 
-This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_and_tools.sh`](bin/agents_and_tools.sh), which installs and configures, for Claude, Codex and Cursor:
+This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_and_tools.sh`](bin/agents_and_tools.sh), which installs and configures, for Claude, Codex, Cursor and Cline (global scope):
 
 - Snowflake MCP, Google Workspace MCP and custom tools
 - UI/UX Pro Max
 - Archify
 - RTK
 - codebase-memory-mcp
-- ponytail plugin (Claude and Codex)
+- ponytail (plugin for Claude and Codex; skills for Cursor and Cline)
 
 It then runs [`index_projects.sh`](bin/index_projects.sh) to index every git repo under `/Volumes/manoj_ssd/Projects` with codebase-memory-mcp.
 
