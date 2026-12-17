@@ -10,7 +10,12 @@ select_agents() {
     local labels=("Claude Code" "Codex" "Cursor" "Cline")
     local checked=(0 0 0 0)
     local n=${#agents[@]}
-    local cur=0 drawn=0 key rest i ptr label # cur: agent row, n = Accept, n+1 = Exit
+    local cur=0 drawn=0 key rest i ptr label tty_state # cur: agent row, n = Accept, n+1 = Exit
+
+    tty_state=$(stty -g </dev/tty)
+    stty -echo </dev/tty          # keys typed during a redraw would otherwise garble the menu
+    printf '\033[?25l' >/dev/tty  # hide cursor while the menu is shown
+    trap "stty '$tty_state' </dev/tty; printf '\033[?25h' >/dev/tty" EXIT # restore on Exit, Ctrl-C, errors
 
     while true; do
         {
@@ -23,10 +28,10 @@ select_agents() {
                 label="[ ]"; [ "${checked[i]}" -eq 1 ] && label="[x]"
                 printf '\033[K  %s %s %s\n' "$ptr" "$label" "${labels[i]}"
             done
-            ptr=" "; label=" "
-            [ "$cur" -eq "$n" ] && ptr=">"
-            [ "$cur" -eq $((n + 1)) ] && label=">"
-            printf '\033[K\n\033[K  %s Accept    %s Exit\n' "$ptr" "$label"
+            ptr="[ Accept ]"; label="[ Exit ]"
+            [ "$cur" -eq "$n" ] && ptr=$'\033[7m'"$ptr"$'\033[0m' # reverse video
+            [ "$cur" -eq $((n + 1)) ] && label=$'\033[7m'"$label"$'\033[0m'
+            printf '\033[K\n\033[K  %s   %s\n' "$ptr" "$label"
         } >/dev/tty
 
         IFS= read -rsn1 key </dev/tty
@@ -44,7 +49,10 @@ select_agents() {
                     for ((i = 0; i < n; i++)); do
                         [ "${checked[i]}" -eq 1 ] && AGENTS+="${AGENTS:+ }${agents[i]}"
                     done
-                    [ -n "$AGENTS" ] && return 0
+                    if [ -n "$AGENTS" ]; then
+                        stty "$tty_state" </dev/tty; printf '\033[?25h' >/dev/tty; trap - EXIT
+                        return 0
+                    fi
                     echo "No agent is selected. Select at least one agent for installation to continue." >/dev/tty
                     exit 1
                 else
