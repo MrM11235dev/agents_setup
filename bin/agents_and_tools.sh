@@ -136,6 +136,9 @@ if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     start_echo "Codebase Intelligence Successfull"
 fi
 codebase-memory-mcp install -y --clients="${AGENTS// /,}"
+# Keep indexes fresh after pulls: re-index on agent session start + git watcher while a session is open.
+codebase-memory-mcp config set auto_index true
+codebase-memory-mcp config set auto_watch true
 
 bash "$(dirname "$0")/index_projects.sh"
 ###########################################################################
