@@ -43,18 +43,18 @@ start_echo "Exporting the bin files to path for MCP/Plugins/Tools Setup"
 
 sleep 1
 
-# These installers pick their clients themselves (every detected agent), not from AGENTS.
+# Pass AGENTS as args so the installers skip their own agent menu.
 start_echo "Setting up MCPs to all the tools"
 
 mcp_path="$project_dir/Manoj/mcp_tools"
 
 start_echo "Installing Snowflake MCP"
-bash "$mcp_path/snowflake/install.sh"
+bash "$mcp_path/snowflake/install.sh" $AGENTS # unquoted: one arg per agent
 
 sleep 1
 
 start_echo "Installing Google Workspace MCP"
-bash "$mcp_path/google_workspace/install.sh"
+bash "$mcp_path/google_workspace/install.sh" $AGENTS
 
 ###########################################################################
 
