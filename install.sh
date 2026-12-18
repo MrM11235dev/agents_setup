@@ -14,8 +14,8 @@ select_agents() {
 
     tty_state=$(stty -g </dev/tty)
     stty -echo </dev/tty          # keys typed during a redraw would otherwise garble the menu
-    printf '\033[?25l' >/dev/tty  # hide cursor while the menu is shown
-    trap "stty '$tty_state' </dev/tty; printf '\033[?25h' >/dev/tty" EXIT # restore on Exit, Ctrl-C, errors
+    printf '\033[?25l\033[?7l' >/dev/tty  # hide cursor; no autowrap so each line is one row and the redraw offset stays right
+    trap "stty '$tty_state' </dev/tty; printf '\033[?25h\033[?7h' >/dev/tty" EXIT # restore on Exit, Ctrl-C, errors
 
     while true; do
         {
@@ -50,7 +50,7 @@ select_agents() {
                         [ "${checked[i]}" -eq 1 ] && AGENTS+="${AGENTS:+ }${agents[i]}"
                     done
                     if [ -n "$AGENTS" ]; then
-                        stty "$tty_state" </dev/tty; printf '\033[?25h' >/dev/tty; trap - EXIT
+                        stty "$tty_state" </dev/tty; printf '\033[?25h\033[?7h' >/dev/tty; trap - EXIT
                         return 0
                     fi
                     echo "No agent is selected. Select at least one agent for installation to continue." >/dev/tty
