@@ -16,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/insta
 
 This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_and_tools.sh`](bin/agents_and_tools.sh), which installs and configures, globally for the selected agents:
 
-- Snowflake MCP, Google Workspace MCP and custom tools
+- Snowflake MCP, Google Workspace MCP and MCP Stack
 - UI/UX Pro Max
 - Archify
 - RTK
@@ -32,8 +32,7 @@ The install stops at the first failing step.
 - macOS with [Homebrew](https://brew.sh), `curl`, and Node.js (`npm`/`npx`)
 - `claude`, `codex` and `cursor-agent` CLIs installed and on `PATH`
 - The SSD mounted at `/Volumes/manoj_ssd`, containing:
-  - `Projects/Manoj/mcp_tools/{snowflake,google_workspace}/install.sh`
-  - `Projects/Manoj/custom-tools/install.sh`
+  - `Projects/Manoj/mcp_tools/{snowflake,google_workspace,mcp_stack}/install.sh`
 
 ## Run a single script
 

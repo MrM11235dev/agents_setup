@@ -56,6 +56,11 @@ sleep 1
 start_echo "Installing Google Workspace MCP"
 bash "$mcp_path/google_workspace/install.sh" $AGENTS
 
+sleep 1
+
+start_echo "Installing MCP Stack"
+bash "$mcp_path/mcp_stack/install.sh" $AGENTS
+
 ###########################################################################
 
 start_echo "Installing the Lazy Coding (ponytail)"
