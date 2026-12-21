@@ -124,6 +124,9 @@ sleep 1
 for agent in $AGENTS; do
     if [ "$agent" = codex ]; then
         rtk init -g --codex
+    elif [ "$agent" = cline ]; then
+        rtk init --agent cline --auto-patch
+        mv "$HOME/.clinerules" "$HOME/.cline/rules/rtk.md"
     else
         rtk init -g --agent "$agent" --auto-patch
     fi
