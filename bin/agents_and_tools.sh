@@ -78,6 +78,15 @@ if want codex; then
     sleep 1
 fi
 if want copilot; then
+    # copilot errors on re-add/re-install, so remove any previous install first
+    if copilot plugin list 2>/dev/null | grep -q 'ponytail'; then
+        copilot plugin uninstall ponytail@ponytail
+        sleep 1
+    fi
+    if copilot plugin marketplace list 2>/dev/null | grep -q '• ponytail '; then
+        copilot plugin marketplace remove ponytail
+        sleep 1
+    fi
     copilot plugin marketplace add DietrichGebert/ponytail
     sleep 1
     copilot plugin install ponytail@ponytail
