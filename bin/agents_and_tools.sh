@@ -7,8 +7,6 @@ project_dir="$ssd_path/Projects"
 mcp_path="$project_dir/Manoj/mcp_tools"
 bin_dir="$(dirname "$0")"
 rules="$bin_dir/agent-stack.md"
-start='<!-- agent-stack:start -->'
-end='<!-- agent-stack:end -->'
 
 ### Creating a standard echo function with new line at the start and the end of the echo string
 start_echo() {
@@ -25,54 +23,24 @@ export PATH="$HOME/.local/bin:$PATH"
 AGENTS="${AGENTS:-claude codex cursor cline copilot}"
 want() { [[ " $AGENTS " == *" $1 "* ]]; }
 
-# Validate before running installers. A misplaced end marker could otherwise
-# cause an in-place edit to delete everything after the start marker.
-check_rules() {
-    local file="$1" markers
-    if [ -L "$file" ] || { [ -e "$file" ] && [ ! -f "$file" ]; }; then
-        echo "Expected a regular file: $file" >&2
-        exit 1
-    fi
-    [ -f "$file" ] || return 0
-    markers=$(awk '/<!-- agent-stack:(start|end) -->/' "$file")
-    if [ -z "$markers" ] && [ "${2:-}" != required ]; then return 0; fi
-    if [ "$markers" != "$start"$'\n'"$end" ]; then
-        echo "Invalid agent-stack markers in $file" >&2
-        exit 1
-    fi
-}
-
-start_echo "Checking prerequisites for $AGENTS"
-commands=(brew)
-targets=()
-set -f # Never expand globs in the space-separated agent list.
+start_echo "Checking that the selected agent CLIs are installed ($AGENTS)"
+missing=0
 for agent in $AGENTS; do
     case $agent in
-        claude)  commands+=(claude); targets+=("$HOME/.claude/CLAUDE.md") ;;
-        codex)   commands+=(codex); targets+=("$HOME/.codex/AGENTS.md") ;;
-        cursor)  commands+=(cursor-agent jq); targets+=("$HOME/.cursor/AGENT_STACK.md") ;;
-        cline)   targets+=("$HOME/.cline/rules/agent-stack.md") ;;
-        copilot) commands+=(copilot); targets+=("$HOME/.copilot/copilot-instructions.md") ;;
-        *) echo "Unknown agent: $agent" >&2; exit 1 ;;
+        claude) cli=claude ;;
+        codex) cli=codex ;;
+        cursor) cli=cursor-agent ;;
+        copilot) cli=copilot ;;
+        *) continue ;; # Cline is a VS Code extension, no CLI to check
     esac
+    if command -v "$cli" >/dev/null 2>&1; then
+        echo "Found $cli: $(command -v "$cli")"
+    else
+        echo "Missing $cli" >&2
+        missing=1
+    fi
 done
-[ "${#targets[@]}" -gt 0 ] || { echo "No agents selected" >&2; exit 1; }
-for cli in "${commands[@]}"; do
-    command -v "$cli" >/dev/null || { echo "Missing $cli" >&2; exit 1; }
-done
-for file in "$rules" "$bin_dir/index_projects.sh" "$mcp_path"/{snowflake,google_workspace,mcp_stack}/install.sh; do
-    [ -f "$file" ] && [ -r "$file" ] || { echo "Missing or unreadable: $file" >&2; exit 1; }
-done
-check_rules "$rules" required
-for file in "${targets[@]}"; do check_rules "$file"; done
-hooks="$HOME/.cursor/hooks.json"
-if want cursor && [ -L "$hooks" ]; then
-    echo "Refusing to replace a linked Cursor configuration: $hooks" >&2
-    exit 1
-fi
-if want cursor && [ -f "$hooks" ]; then
-    jq -e 'type == "object" and ((.hooks.sessionStart // []) | type == "array")' "$hooks" >/dev/null
-fi
+[ "$missing" -eq 0 ] || { echo "Install the missing CLIs and rerun." >&2; exit 1; }
 
 ###########################################################################
 
@@ -242,41 +210,23 @@ start_echo "ECC Installed"
 ###########################################################################
 
 start_echo "Installing the shared agent instructions"
-# Stage each change beside its target so a failed write leaves the original intact.
-tmp=""
-trap 'if [ -n "$tmp" ]; then rm -f "$tmp"; fi' EXIT
-stage_file() {
-    mkdir -p "$(dirname "$1")"
-    tmp=$(mktemp "$1.tmp.XXXXXX")
-    if [ -f "$1" ]; then cp -p "$1" "$tmp"; fi
-}
-
-for file in "${targets[@]}"; do
-    check_rules "$file" # RTK and codebase-memory may have edited it since preflight.
-    stage_file "$file"
-    if grep -qxF "$start" "$tmp"; then
-        # Swap the block in place: print the new guide at the start marker, drop the old lines.
-        sed -e "/^$start\$/r $rules" -e "/^$start\$/,/^$end\$/d" "$file" > "$tmp"
-    else
-        # Cursor's and Cline's files hold only this guide, so an unmarked one is an older copy.
-        case "$file" in */.cursor/AGENT_STACK.md | */.cline/rules/agent-stack.md) : > "$tmp" ;; esac
-        if [ -n "$(tail -c1 "$tmp")" ]; then echo >> "$tmp"; fi
-        cat "$rules" >> "$tmp"
+# Last on purpose, so the guide sits below what RTK and codebase-memory wrote.
+for agent in $AGENTS; do
+    case $agent in
+        claude)  file="$HOME/.claude/CLAUDE.md" ;;
+        codex)   file="$HOME/.codex/AGENTS.md" ;;
+        cursor)  file="$HOME/.cursor/AGENT_STACK.md" ;;
+        cline)   file="$HOME/.cline/rules/agent-stack.md" ;;
+        copilot) file="$HOME/.copilot/copilot-instructions.md" ;;
+        *) continue ;;
+    esac
+    mkdir -p "$(dirname "$file")"
+    touch "$file"
+    # Drop the copy from the last run. Only when the end marker exists, otherwise sed would delete to the end of the file.
+    if grep -qx '<!-- agent-stack:end -->' "$file"; then
+        sed -i '' '/^<!-- agent-stack:start -->$/,/^<!-- agent-stack:end -->$/d' "$file"
     fi
-    check_rules "$tmp" required
-    mv "$tmp" "$file"
+    if [ -n "$(tail -c1 "$file")" ]; then echo >> "$file"; fi
+    cat "$rules" >> "$file"
 done
-
-if want cursor; then
-    # Use an absolute jq path because the IDE may have a different PATH.
-    printf -v cmd '%q -Rs %q %q' "$(command -v jq)" '{additional_context: .}' "$HOME/.cursor/AGENT_STACK.md"
-    stage_file "$hooks"
-    if [ -f "$hooks" ]; then cat "$hooks"; else echo '{"version":1}'; fi |
-        jq -e --arg cmd "$cmd" '
-            .hooks.sessionStart = [(.hooks.sessionStart // [])[] |
-                select(.command // "" | (contains("/.cursor/AGENT_STACK.md") and contains("additional_context")) | not)
-            ] + [{command:$cmd}]
-        ' > "$tmp"
-    mv "$tmp" "$hooks"
-fi
 start_echo "Shared agent instructions installed. Restart the selected agents"

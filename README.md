@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/insta
 ## Prerequisites
 
 - macOS with Homebrew, Git, curl and Node.js with npm and npx
-- Selected clients installed and on PATH (`claude`, `codex`, `cursor-agent` or `copilot`). Cline uses the extension. Cursor also needs `jq`.
+- Selected clients installed and on PATH (`claude`, `codex`, `cursor-agent` or `copilot`). Cline uses the extension.
 - The SSD mounted at `/Volumes/manoj_ssd` with readable `install.sh` files under `Projects/Manoj/mcp_tools/{snowflake,google_workspace,mcp_stack}/`
 
 ## What changes
@@ -50,11 +50,11 @@ Edit [bin/agent-stack.md](bin/agent-stack.md) once, rerun the installer and rest
 |---|---|
 | Claude Code | `~/.claude/CLAUDE.md` |
 | Codex | `~/.codex/AGENTS.md` |
-| Cursor | `~/.cursor/AGENT_STACK.md` via a sessionStart hook in `~/.cursor/hooks.json` |
+| Cursor | `~/.cursor/AGENT_STACK.md` (not loaded automatically; Cursor has no global instructions file) |
 | Cline | `~/.cline/rules/agent-stack.md` |
 | Copilot CLI | `~/.copilot/copilot-instructions.md` |
 
-Keep personal instructions outside the `agent-stack:start` and `agent-stack:end` comments. Reruns replace the marked section and preserve surrounding text. The Cursor and Cline files hold only this guide, so a copy without markers is replaced. If markers are damaged or duplicated, repair them before retrying. Each file is replaced individually. A failure stops the install and leaves earlier steps in place.
+The installer adds the guide as its last step, below what RTK and codebase-memory wrote. Reruns replace the guide between its `agent-stack:start` and `agent-stack:end` comments and leave the rest of the file alone.
 
 ## Test
 
