@@ -136,7 +136,8 @@ for agent in $AGENTS; do
         rtk init -g --copilot
     elif [ "$agent" = cline ]; then
         rtk init --agent cline --auto-patch
-        mv "$HOME/.clinerules" "$HOME/.cline/rules/rtk.md"
+        mkdir -p "$HOME/.cline/rules"
+        mv "$PWD/.clinerules" "$HOME/.cline/rules/rtk.md"
     else
         rtk init -g --agent "$agent" --auto-patch
     fi
