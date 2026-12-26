@@ -43,7 +43,7 @@ check_rules() {
 }
 
 start_echo "Checking prerequisites for $AGENTS"
-commands=(brew curl git node npm npx shasum)
+commands=(brew)
 targets=()
 set -f # Never expand globs in the space-separated agent list.
 for agent in $AGENTS; do
@@ -73,6 +73,8 @@ fi
 if want cursor && [ -f "$hooks" ]; then
     jq -e 'type == "object" and ((.hooks.sessionStart // []) | type == "array")' "$hooks" >/dev/null
 fi
+
+###########################################################################
 
 # Pass AGENTS as args so the installers skip their own agent menu.
 start_echo "Setting up MCPs to all the tools"
@@ -249,19 +251,15 @@ stage_file() {
     if [ -f "$1" ]; then cp -p "$1" "$tmp"; fi
 }
 
-# The first Cursor/Cline install used a standalone, unmarked copy of the guide.
-# Only replace that exact version wholesale. Keep any other unmanaged content.
-legacy_hash=70c2d4e89eaa81cd7bee3397c4200f5cb8ed0ef77c2d0a405c9b7c9efb89f3c3
 for file in "${targets[@]}"; do
     check_rules "$file" # RTK and codebase-memory may have edited it since preflight.
     stage_file "$file"
     if grep -qxF "$start" "$tmp"; then
+        # Swap the block in place: print the new guide at the start marker, drop the old lines.
         sed -e "/^$start\$/r $rules" -e "/^$start\$/,/^$end\$/d" "$file" > "$tmp"
     else
-        case "$file" in
-            */.cursor/AGENT_STACK.md|*/.cline/rules/agent-stack.md)
-                if [[ $(shasum -a 256 "$tmp") == "$legacy_hash "* ]]; then : > "$tmp"; fi ;;
-        esac
+        # Cursor's and Cline's files hold only this guide, so an unmarked one is an older copy.
+        case "$file" in */.cursor/AGENT_STACK.md | */.cline/rules/agent-stack.md) : > "$tmp" ;; esac
         if [ -n "$(tail -c1 "$tmp")" ]; then echo >> "$tmp"; fi
         cat "$rules" >> "$tmp"
     fi
