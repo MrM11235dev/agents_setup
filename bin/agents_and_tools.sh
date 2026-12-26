@@ -14,6 +14,8 @@ start_echo() {
 
 ###########################################################################
 
+start_echo "Exporting the bin files to path for MCP/Plugins/Tools Setup"
+
 export PATH="$HOME/.local/bin:$PATH"
 
 # Space-separated agents picked in install.sh; all of them when this script is run directly.
@@ -39,10 +41,9 @@ for agent in $AGENTS; do
 done
 [ "$missing" -eq 0 ] || { echo "Install the missing CLIs and rerun." >&2; exit 1; }
 
-
-start_echo "Exporting the bin files to path for MCP/Plugins/Tools Setup"
-
 sleep 1
+
+###########################################################################
 
 # Pass AGENTS as args so the installers skip their own agent menu.
 start_echo "Setting up MCPs to all the tools"
@@ -157,6 +158,8 @@ start_echo "RTK Installed Successfully"
 
 ###########################################################################
 
+start_echo "Installing Codebase Memory"
+
 if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     start_echo "Installing the Codebase Intelligence"
     # --skip-config: agent setup happens below, for the selected agents only
@@ -168,5 +171,10 @@ codebase-memory-mcp install -y --clients="${clients//copilot/copilot-cli}"
 codebase-memory-mcp config set auto_index true
 codebase-memory-mcp config set auto_watch true
 
+start_echo "Indexing the Projects"
+
 bash "$(dirname "$0")/index_projects.sh"
+
+start_echo "Project Indexing Successfull"
+
 ###########################################################################
