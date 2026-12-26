@@ -16,8 +16,8 @@ start_echo() {
 
 export PATH="$HOME/.local/bin:$PATH"
 
-# Space-separated agents picked in install.sh; all four when this script is run directly.
-AGENTS="${AGENTS:-claude codex cursor cline}"
+# Space-separated agents picked in install.sh; all of them when this script is run directly.
+AGENTS="${AGENTS:-claude codex cursor cline copilot}"
 want() { [[ " $AGENTS " == *" $1 "* ]]; }
 
 start_echo "Checking that the selected agent CLIs are installed ($AGENTS)"
@@ -27,6 +27,7 @@ for agent in $AGENTS; do
         claude) cli=claude ;;
         codex) cli=codex ;;
         cursor) cli=cursor-agent ;;
+        copilot) cli=copilot ;;
         *) continue ;; # Cline is a VS Code extension, no CLI to check
     esac
     if command -v "$cli" >/dev/null 2>&1; then
@@ -76,6 +77,12 @@ if want codex; then
     codex plugin add ponytail@ponytail
     sleep 1
 fi
+if want copilot; then
+    copilot plugin marketplace add DietrichGebert/ponytail
+    sleep 1
+    copilot plugin install ponytail@ponytail
+    sleep 1
+fi
 # Cursor and Cline have no plugin marketplace; install ponytail's skills instead
 if want cursor; then
     npx -y skills add DietrichGebert/ponytail --skill '*' --agent cursor --global --copy --yes
@@ -92,7 +99,7 @@ start_echo "Lazy coding is installed"
 start_echo "Installing UI/Ux Pro"
 npm install -g ui-ux-pro-max-cli
 sleep 1
-for agent in claude cursor codex; do
+for agent in claude cursor codex copilot; do
     if want "$agent"; then
         uipro init --ai "$agent" --global
         sleep 1
@@ -111,6 +118,7 @@ start_echo "Installing Archify"
 for agent in $AGENTS; do
     skills_agent=$agent
     [ "$agent" = claude ] && skills_agent=claude-code
+    [ "$agent" = copilot ] && skills_agent=github-copilot
     npx -y skills add tt-a1i/archify --skill archify --agent "$skills_agent" --global --copy --yes
     sleep 1
 done
@@ -124,6 +132,8 @@ sleep 1
 for agent in $AGENTS; do
     if [ "$agent" = codex ]; then
         rtk init -g --codex
+    elif [ "$agent" = copilot ]; then
+        rtk init -g --copilot
     elif [ "$agent" = cline ]; then
         rtk init --agent cline --auto-patch
         mv "$HOME/.clinerules" "$HOME/.cline/rules/rtk.md"
@@ -143,8 +153,8 @@ if ! command -v codebase-memory-mcp >/dev/null 2>&1; then
     curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash -s -- --skip-config
     start_echo "Codebase Intelligence Successfull"
 fi
-codebase-memory-mcp install -y --clients="${AGENTS// /,}"
-# Keep indexes fresh after pulls: re-index on agent session start + git watcher while a session is open.
+clients="${AGENTS// /,}"
+codebase-memory-mcp install -y --clients="${clients//copilot/copilot-cli}"
 codebase-memory-mcp config set auto_index true
 codebase-memory-mcp config set auto_watch true
 

@@ -6,9 +6,9 @@ base_url="https://raw.githubusercontent.com/MrM11235dev/agents_setup/main/bin"
 
 # Arrow-key multi-select that sets AGENTS. Keys come from /dev/tty because stdin is the curl pipe.
 select_agents() {
-    local agents=(claude codex cursor cline)
-    local labels=("Claude Code" "Codex" "Cursor" "Cline")
-    local checked=(0 0 0 0)
+    local agents=(claude codex cursor cline copilot)
+    local labels=("Claude Code" "Codex" "Cursor" "Cline" "Copilot")
+    local checked=(0 0 0 0 0)
     local n=${#agents[@]}
     local cur=0 drawn=0 key rest i ptr label tty_state # cur: agent row, n = Accept, n+1 = Exit
 
