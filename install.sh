@@ -73,8 +73,8 @@ my_setup() {
     tmp_dir="$(mktemp -d)"
     trap 'rm -rf "$tmp_dir"' EXIT
 
-    # index_projects.sh is not run here; agents_and_tools.sh calls it from the same dir.
-    for script in agents_and_tools.sh index_projects.sh; do
+    # Only agents_and_tools.sh is run here; it uses index_projects.sh and agent-stack.md from the same dir.
+    for script in agents_and_tools.sh index_projects.sh agent-stack.md; do
         curl -fsSL "$base_url/$script" -o "$tmp_dir/$script"
     done
 

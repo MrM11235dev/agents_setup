@@ -21,9 +21,13 @@ This downloads the scripts in [`bin/`](bin/) to a temp folder and runs [`agents_
 - Archify
 - RTK
 - codebase-memory-mcp
-- ponytail (plugin for Claude and Codex; skills for Cursor and Cline)
+- ponytail (plugin for Claude, Codex and Copilot; skills for Cursor and Cline)
+- Superpowers (plugin for Claude; one shared skills copy in `~/.agents/skills` for Codex, Cursor, Cline and Copilot)
+- ECC, limited to the `python-patterns`, `python-testing` and `ecc-security-review` skills
 
-It then runs [`index_projects.sh`](bin/index_projects.sh) to index every git repo under `/Volumes/manoj_ssd/Projects` with codebase-memory-mcp.
+Along the way it runs [`index_projects.sh`](bin/index_projects.sh) to index every git repo under `/Volumes/manoj_ssd/Projects` with codebase-memory-mcp.
+
+Last, it installs [`agent-stack.md`](bin/agent-stack.md), the one instruction file that tells every agent which tool to use for which job, into `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, `~/.cline/rules/` and, through a `sessionStart` hook, Cursor. Edit that file to change the routing; rerunning replaces its marked block and keeps the rest of each file.
 
 The install stops at the first failing step.
 
