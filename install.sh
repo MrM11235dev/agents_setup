@@ -70,20 +70,17 @@ my_setup() {
     export AGENTS
     echo "Installing for: $AGENTS"
 
-    tmp_dir="$(mktemp -d)"
-    trap 'rm -rf "$tmp_dir"' EXIT
-
-    # Only agents_and_tools.sh is run here; it uses index_projects.sh and agent-stack.md from the same dir.
-    for script in agents_and_tools.sh index_projects.sh agent-stack.md; do
-        curl -fsSL "$base_url/$script" -o "$tmp_dir/$script"
-    done
-
-    for script in agents_and_tools.sh; do
-        echo ""
-        echo "###@@@ Running $script...!!!"
-        echo ""
-        bash "$tmp_dir/$script"
-    done
+    # A checkout supplies its own scripts. Piped installs have no source path.
+    if [ -n "${BASH_SOURCE[0]:-}" ]; then
+        bin_dir="$(dirname "${BASH_SOURCE[0]}")/bin"
+    else
+        bin_dir="$(mktemp -d)"
+        trap 'rm -rf "$bin_dir"' EXIT
+        for file in agents_and_tools.sh index_projects.sh agent-stack.md; do
+            curl -fsSL "$base_url/$file" -o "$bin_dir/$file"
+        done
+    fi
+    bash "$bin_dir/agents_and_tools.sh"
 }
 
 my_setup "$@"
