@@ -93,14 +93,12 @@ start_echo "Lazy coding is installed"
 start_echo "Installing UI/Ux Pro"
 npm install -g ui-ux-pro-max-cli
 sleep 1
-for agent in claude cursor codex; do
-    if want "$agent"; then
-        uipro init --ai "$agent" --global
-        sleep 1
-    fi
-done
-if want cline; then
-    # universal installs to ~/.agents/skills, which Cline reads (uipro has no cline target)
+if want claude; then
+    uipro init --ai claude --global # ~/.claude/skills
+    sleep 1
+fi
+if want codex || want cursor || want cline; then
+    # ~/.agents/skills is shared by Codex, Cursor and Cline; one install covers all three without duplicates
     uipro init --ai universal --global
     sleep 1
 fi
